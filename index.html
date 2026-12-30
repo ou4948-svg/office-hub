@@ -24,9 +24,9 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; height: 100%; }
+  html { -webkit-text-size-adjust: 100%; height: 100%; max-width: 100%; overflow-x: hidden; }
   body {
-    margin: 0; padding: 0; height: 100%; min-height: 100dvh;
+    margin: 0; padding: 0; height: 100%; min-height: 100dvh; max-width: 100%; overflow-x: hidden;
     display: flex; flex-direction: column;
     background: var(--bg); color: var(--ink);
     font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -99,15 +99,15 @@
   /* ---------- 대시보드 화면 ---------- */
   #app-screen {
     flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
-    height: 100%; height: 100dvh;
+    height: 100%; height: 100dvh; max-width: 100%; overflow: hidden;
   }
   .topbar {
     flex: 0 0 auto; background: var(--card); border-bottom: 1px solid var(--line);
     padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
-    display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto;
-    align-items: center; column-gap: 16px; row-gap: 6px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto;
+    align-items: center; column-gap: 16px; row-gap: 6px; max-width: 100%; min-width: 0; overflow: hidden;
   }
-  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
   .brand .bt {
     font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
@@ -116,7 +116,7 @@
     flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--ink3);
     border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; line-height: 1.5;
   }
-  .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
     flex: 0 0 auto; height: 40px; padding: 0 14px; border: 0; border-radius: 9px;
@@ -132,13 +132,13 @@
     font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap;
   }
   #lock-btn:hover { background: #F6F7F8; }
-  .stage { flex: 1 1 auto; min-height: 0; position: relative; background: #F5F6F8; }
+  .stage { flex: 1 1 auto; min-height: 0; position: relative; background: #F5F6F8; max-width: 100%; overflow: hidden; }
   .appframe {
-    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff;
+    position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; border: 0; background: #fff;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 900px) {
     .topbar {
-      grid-template-columns: 1fr auto; grid-template-rows: auto auto;
+      grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto;
       padding-left: 12px; padding-right: 10px; column-gap: 10px;
     }
     .brand { grid-column: 1; grid-row: 1; }
