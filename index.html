@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>신은주행정사사무소 통합 업무 대시보드</title>
+<style>
+  :root {
+    --bg: #F3F4F6;
+    --card: #FFFFFF;
+    --line: #DCE0E4;
+    --line2: #EBEDF0;
+    --ink: #17191D;
+    --ink2: #4E5560;
+    --ink3: #767D87;
+    --dark: #23262B;
+    --dark2: #34383E;
+    --err: #B3261E;
+    --err-bg: #FBEAE8;
+    --focus: #17191D;
+    --r: 12px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; height: 100%; }
+  body {
+    margin: 0; padding: 0; height: 100%; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 15px; line-height: 1.5;
+    word-break: keep-all; overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- 잠금 화면 ---------- */
+  #lock-screen {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  .login-card {
+    width: 100%; max-width: 440px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 10px 28px rgb(0 0 0 / .06);
+    padding: 26px 22px 20px;
+  }
+  .login-card h1 {
+    margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4;
+  }
+  .login-card .lead {
+    margin: 8px 0 0; font-size: 13.5px; color: var(--ink2); line-height: 1.55;
+  }
+  #login-form { margin-top: 20px; }
+  .flabel { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .pwrow { display: flex; gap: 8px; }
+  #pw {
+    flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    font-size: 16px; letter-spacing: 0.01em;
+  }
+  #pw:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 2px rgb(23 25 29 / .12); }
+  #pw[aria-invalid="true"] { border-color: var(--err); }
+  #pw-toggle {
+    flex: 0 0 auto; height: 48px; min-width: 62px; padding: 0 10px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    font-size: 13.5px; font-weight: 600; color: var(--ink2);
+  }
+  #pw-toggle:hover { background: #F6F7F8; }
+  .checkrow {
+    display: flex; align-items: center; gap: 9px;
+    min-height: 44px; margin-top: 8px; font-size: 13.5px; color: var(--ink2);
+    cursor: pointer; user-select: none;
+  }
+  .checkrow input[type="checkbox"] {
+    width: 19px; height: 19px; margin: 0; accent-color: var(--dark); cursor: pointer;
+  }
+  #unlock-btn {
+    width: 100%; height: 48px; margin-top: 12px;
+    border: 0; border-radius: 10px; background: var(--dark); color: #fff;
+    font-size: 15.5px; font-weight: 700; letter-spacing: 0.01em;
+  }
+  #unlock-btn:hover { background: var(--dark2); }
+  #unlock-btn:disabled { background: #8A9099; cursor: default; }
+  .msg {
+    margin: 10px 0 0; min-height: 20px; font-size: 13px; line-height: 1.5; color: var(--err);
+  }
+  .msg.info { color: var(--ink2); }
+  .login-foot {
+    margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line2);
+    font-size: 12px; color: var(--ink3); line-height: 1.6;
+  }
+
+  /* ---------- 대시보드 화면 ---------- */
+  #app-screen {
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+    height: 100%; height: 100dvh;
+  }
+  .topbar {
+    flex: 0 0 auto; background: var(--card); border-bottom: 1px solid var(--line);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
+    display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto;
+    align-items: center; column-gap: 16px; row-gap: 6px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand .bt {
+    font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand .bs {
+    flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--ink3);
+    border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; line-height: 1.5;
+  }
+  .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; height: 40px; padding: 0 14px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--ink2); font-size: 14px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .tab:hover { background: #F1F3F5; color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--dark); color: #fff; }
+  .tab[aria-selected="true"]:hover { background: var(--dark); color: #fff; }
+  #lock-btn {
+    flex: 0 0 auto; height: 40px; padding: 0 13px;
+    border: 1px solid var(--line); border-radius: 9px; background: #fff;
+    font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap;
+  }
+  #lock-btn:hover { background: #F6F7F8; }
+  .stage { flex: 1 1 auto; min-height: 0; position: relative; background: #F5F6F8; }
+  .appframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff;
+  }
+  @media (max-width: 720px) {
+    .topbar {
+      grid-template-columns: 1fr auto; grid-template-rows: auto auto;
+      padding-left: 12px; padding-right: 10px; column-gap: 10px;
+    }
+    .brand { grid-column: 1; grid-row: 1; }
+    #lock-btn { grid-column: 2; grid-row: 1; height: 36px; }
+    .tabs { grid-column: 1 / span 2; grid-row: 2; }
+    .brand .bt { font-size: 14px; }
+    .tab { height: 38px; padding: 0 12px; font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <main class="login-card">
+    <h1>신은주행정사사무소 통합 업무 대시보드</h1>
+    <p class="lead">비밀번호를 입력하면 업무허브와 임원 임기 알림이 열립니다.</p>
+    <form id="login-form" novalidate autocomplete="off">
+      <label class="flabel" for="pw">비밀번호</label>
+      <div class="pwrow">
+        <input id="pw" name="pw" type="password" inputmode="text" autocomplete="current-password"
+               spellcheck="false" autocapitalize="off" autocorrect="off" required aria-describedby="msg">
+        <button type="button" id="pw-toggle" aria-pressed="false" aria-label="비밀번호 보기">보기</button>
+      </div>
+      <label class="checkrow" for="remember">
+        <input type="checkbox" id="remember">
+        <span>이 기기에서 로그인 유지</span>
+      </label>
+      <button type="submit" id="unlock-btn">열기</button>
+      <p id="msg" class="msg" role="alert" aria-live="polite"></p>
+    </form>
+    <p class="login-foot">암호문은 이 브라우저에서만 복호화되며, 비밀번호와 내용은 서버로 전송되지 않습니다. 공용 기기에서는 ‘이 기기에서 로그인 유지’를 끄고 사용해 주세요.</p>
+  </main>
+</div>
+
+<div id="app-screen" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="bt">신은주행정사사무소 통합 업무 대시보드</span>
+      <span class="bs">내부용</span>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="대시보드 메뉴"></nav>
+    <button type="button" id="lock-btn">잠금</button>
+  </header>
+  <main class="stage" id="stage"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 탭 구성. 세 번째 탭(예: 업역별 서식·법령 서재)은 아래 배열에 한 줄 추가하고
+     같은 형식의 암호문 파일을 data/ 에 올리면 된다.
+     예) { id: 'library', label: '업역별 서식·법령 서재', src: 'data/library.enc.json', frameTitle: '업역별 서식·법령 서재' } */
+  var APPS = [
+    { id: 'hub',   label: '업무허브',       src: 'data/office.enc.json', frameTitle: '업무허브' },
+    { id: 'terms', label: '임원 임기 알림', src: 'data/terms.enc.json',  frameTitle: '임원 임기 알림' }
+  ];
+
+  var KEEP_KEY = 'snj.dashboard.key.v1';
+  var FRAME_SANDBOX = 'allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
+
+  var enc = new TextEncoder();
+  var dec = new TextDecoder('utf-8');
+
+  var state = { key: null, payloads: null, active: null, frames: {} };
+
+  var elLock = document.getElementById('lock-screen');
+  var elApp = document.getElementById('app-screen');
+  var elForm = document.getElementById('login-form');
+  var elPw = document.getElementById('pw');
+  var elToggle = document.getElementById('pw-toggle');
+  var elRemember = document.getElementById('remember');
+  var elBtn = document.getElementById('unlock-btn');
+  var elMsg = document.getElementById('msg');
+  var elTabs = document.getElementById('tabs');
+  var elStage = document.getElementById('stage');
+  var elLockBtn = document.getElementById('lock-btn');
+
+  var busy = false;
+
+  /* ---------- utilities ---------- */
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    var s = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(s);
+  }
+  function setMsg(text, info) {
+    elMsg.textContent = text || '';
+    elMsg.className = info ? 'msg info' : 'msg';
+    if (text && !info) elPw.setAttribute('aria-invalid', 'true');
+    else elPw.removeAttribute('aria-invalid');
+  }
+  function setBusy(on) {
+    busy = on;
+    elBtn.disabled = on;
+    elBtn.textContent = on ? '여는 중…' : '열기';
+    elPw.readOnly = on;
+    elToggle.disabled = on;
+    elRemember.disabled = on;
+  }
+
+  /* ---------- crypto ---------- */
+  function deriveKey(password, saltBytes, iterations) {
+    return crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+      });
+  }
+  function fetchMeta(app) {
+    return fetch(app.src, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('fetch ' + res.status);
+      return res.json();
+    }).then(function (meta) {
+      if (!meta || meta.v !== 1 || typeof meta.salt !== 'string' || typeof meta.iv !== 'string' || typeof meta.ct !== 'string') {
+        throw new Error('bad meta');
+      }
+      return meta;
+    });
+  }
+  function decryptPayload(meta, key) {
+    return crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(meta.iv), tagLength: 128 },
+      key, b64ToBytes(meta.ct)
+    ).then(function (buf) {
+      var payload = JSON.parse(dec.decode(buf));
+      if (!payload || typeof payload.html !== 'string') throw new Error('bad payload');
+      if (!payload.state || typeof payload.state !== 'object') payload.state = {};
+      return payload;
+    });
+  }
+  function decryptAll(key, metas) {
+    var out = {};
+    return APPS.reduce(function (p, app, i) {
+      return p.then(function () {
+        return decryptPayload(metas[i], key).then(function (payload) { out[app.id] = payload; });
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+
+  /* ---------- unlock / lock ---------- */
+  function unlockWithPassword(password, remember) {
+    if (busy) return;
+    setBusy(true);
+    setMsg('', true);
+    var metas;
+    Promise.all(APPS.map(fetchMeta)).then(function (list) {
+      metas = list;
+      var iter = Number(metas[0].iter) || 0;
+      if (iter < 100000) throw new Error('bad iter');
+      return deriveKey(password, b64ToBytes(metas[0].salt), iter);
+    }).then(function (key) {
+      return decryptAll(key, metas).then(function (payloads) {
+        state.key = key;
+        state.payloads = payloads;
+        if (remember) {
+          return crypto.subtle.exportKey('raw', key).then(function (raw) {
+            try { localStorage.setItem(KEEP_KEY, bytesToB64(new Uint8Array(raw))); } catch (e) {}
+          });
+        }
+        try { localStorage.removeItem(KEEP_KEY); } catch (e) {}
+      });
+    }).then(function () {
+      enterApp();
+    }).catch(function (err) {
+      state.key = null;
+      state.payloads = null;
+      var name = err && err.name ? err.name : '';
+      var msgText = err && err.message ? String(err.message) : '';
+      if (name === 'OperationError' || name === 'DataError') {
+        setMsg('비밀번호가 올바르지 않습니다. 다시 확인해 주세요.');
+      } else if (msgText.indexOf('fetch') === 0 || name === 'TypeError' || msgText.indexOf('bad meta') === 0 || msgText.indexOf('bad payload') === 0 || name === 'SyntaxError') {
+        setMsg('암호문 파일을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+      } else {
+        setMsg('비밀번호가 올바르지 않거나 파일이 손상되었습니다. 다시 시도해 주세요.');
+      }
+      elPw.focus();
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function tryStoredKey() {
+    var saved = null;
+    try { saved = localStorage.getItem(KEEP_KEY); } catch (e) {}
+    if (!saved) return Promise.resolve(false);
+    var key;
+    return Promise.resolve().then(function () {
+      var raw = b64ToBytes(saved);
+      if (raw.length !== 32) throw new Error('len');
+      return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, true, ['decrypt']);
+    }).then(function (k) {
+      key = k;
+      return Promise.all(APPS.map(fetchMeta));
+    }).then(function (metas) {
+      return decryptAll(key, metas);
+    }).then(function (payloads) {
+      state.key = key;
+      state.payloads = payloads;
+      enterApp();
+      return true;
+    }).catch(function () {
+      try { localStorage.removeItem(KEEP_KEY); } catch (e) {}
+      return false;
+    });
+  }
+
+  function lock() {
+    state.key = null;
+    state.payloads = null;
+    state.active = null;
+    Object.keys(state.frames).forEach(function (id) {
+      var f = state.frames[id];
+      try { f.srcdoc = ''; } catch (e) {}
+      if (f.parentNode) f.parentNode.removeChild(f);
+    });
+    state.frames = {};
+    elStage.innerHTML = '';
+    elTabs.innerHTML = '';
+    try { localStorage.removeItem(KEEP_KEY); } catch (e) {}
+    elApp.hidden = true;
+    elLock.hidden = false;
+    elPw.value = '';
+    elPw.type = 'password';
+    elToggle.textContent = '보기';
+    elToggle.setAttribute('aria-pressed', 'false');
+    elToggle.setAttribute('aria-label', '비밀번호 보기');
+    elRemember.checked = false;
+    setMsg('');
+    try { elPw.focus(); } catch (e) {}
+  }
+
+  /* ---------- app rendering ---------- */
+  var SHIM_LINES = [
+    'var store = new Map();',
+    'try { Object.keys(seed).forEach(function (k) { store.set(String(k), String(seed[k])); }); } catch (e) {}',
+    'var api = {',
+    '  getItem: function (k) { k = String(k); return store.has(k) ? store.get(k) : null; },',
+    '  setItem: function (k, v) { store.set(String(k), String(v)); },',
+    '  removeItem: function (k) { store.delete(String(k)); },',
+    '  clear: function () { store.clear(); },',
+    '  key: function (i) { var ks = Array.from(store.keys()); i = Number(i); return (i >= 0 && i < ks.length) ? ks[i] : null; }',
+    '};',
+    'try { Object.defineProperty(api, "length", { get: function () { return store.size; } }); } catch (e) {}',
+    'var lsok = false;',
+    'try { Object.defineProperty(window, "localStorage", { value: api, configurable: true }); lsok = true; } catch (e) {}',
+    'if (!lsok) { try { Object.defineProperty(window, "localStorage", { get: function () { return api; }, configurable: true }); lsok = true; } catch (e) {} }',
+    'if (!lsok) { try { window.localStorage = api; } catch (e) {} }',
+    'try { Object.defineProperty(window, "sessionStorage", { value: api, configurable: true }); } catch (e) {}'
+  ];
+
+  function makeSrcdoc(payload) {
+    var seedJson = JSON.stringify(payload.state || {})
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    var body = 'var seed = ' + seedJson + ';\n' + SHIM_LINES.join('\n');
+    var prelude = '<' + 'script>(function () {\n' + body + '\n})();<' + '/script>';
+    var html = payload.html;
+    var headRe = /<head[^>]*>/i;
+    if (headRe.test(html)) {
+      return html.replace(headRe, function (m) { return m + prelude; });
+    }
+    return prelude + html;
+  }
+
+  function buildTabs() {
+    elTabs.innerHTML = '';
+    APPS.forEach(function (app) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-app', app.id);
+      b.setAttribute('aria-selected', 'false');
+      b.tabIndex = -1;
+      b.textContent = app.label;
+      b.addEventListener('click', function () { activate(app.id); });
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        var buttons = Array.prototype.slice.call(elTabs.children);
+        var idx = buttons.indexOf(b);
+        var next = ev.key === 'ArrowRight' ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+        buttons[next].focus();
+        activate(buttons[next].getAttribute('data-app'));
+      });
+      elTabs.appendChild(b);
+    });
+  }
+
+  function activate(id) {
+    if (!state.payloads || !state.payloads[id]) return;
+    state.active = id;
+    Array.prototype.forEach.call(elTabs.children, function (b) {
+      var on = b.getAttribute('data-app') === id;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    APPS.forEach(function (app) {
+      var f = state.frames[app.id];
+      if (app.id === id) {
+        if (!f) {
+          f = document.createElement('iframe');
+          f.className = 'appframe';
+          f.setAttribute('title', app.frameTitle);
+          f.setAttribute('sandbox', FRAME_SANDBOX);
+          f.setAttribute('referrerpolicy', 'no-referrer');
+          f.setAttribute('aria-label', app.label);
+          f.srcdoc = makeSrcdoc(state.payloads[app.id]);
+          elStage.appendChild(f);
+          state.frames[app.id] = f;
+        }
+        f.hidden = false;
+      } else if (f) {
+        f.hidden = true;
+      }
+    });
+  }
+
+  function enterApp() {
+    elLock.hidden = true;
+    elApp.hidden = false;
+    buildTabs();
+    activate(APPS[0].id);
+  }
+
+  /* ---------- events ---------- */
+  elForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = elPw.value.trim();
+    if (!pw) {
+      setMsg('비밀번호를 입력해 주세요.');
+      elPw.focus();
+      return;
+    }
+    unlockWithPassword(pw, elRemember.checked);
+  });
+
+  elToggle.addEventListener('click', function () {
+    var show = elPw.type === 'password';
+    elPw.type = show ? 'text' : 'password';
+    elToggle.textContent = show ? '숨김' : '보기';
+    elToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+    elToggle.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    try { elPw.focus(); } catch (e) {}
+  });
+
+  elPw.addEventListener('input', function () {
+    if (elPw.getAttribute('aria-invalid') === 'true') setMsg('');
+  });
+
+  elLockBtn.addEventListener('click', lock);
+
+  /* ---------- boot ---------- */
+  if (!window.crypto || !crypto.subtle) {
+    setMsg('이 브라우저에서는 암호화 기능을 사용할 수 없습니다. 최신 브라우저로 열어 주세요.');
+  } else {
+    tryStoredKey().then(function (opened) {
+      if (!opened) {
+        elLock.hidden = false;
+        elApp.hidden = true;
+        try { elPw.focus(); } catch (e) {}
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
