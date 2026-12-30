@@ -116,10 +116,9 @@
     flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--ink3);
     border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; line-height: 1.5;
   }
-  .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
   .tab {
-    flex: 0 0 auto; height: 40px; padding: 0 14px; border: 0; border-radius: 9px;
+    flex: 0 0 auto; max-width: 100%; height: 40px; padding: 0 14px; border: 0; border-radius: 9px;
     background: transparent; color: var(--ink2); font-size: 14px; font-weight: 700;
     white-space: nowrap;
   }
@@ -147,6 +146,10 @@
     .brand .bt { font-size: 14px; }
     .tab { height: 38px; padding: 0 12px; font-size: 13.5px; }
   }
+  @media (max-width: 560px) {
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .tab { width: 100%; padding: 0 6px; font-size: 13px; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -154,7 +157,7 @@
 <div id="lock-screen">
   <main class="login-card">
     <h1>신은주행정사사무소 통합 업무 대시보드</h1>
-    <p class="lead">비밀번호를 입력하면 업무허브와 임원 임기 알림이 열립니다.</p>
+    <p class="lead">비밀번호를 입력하면 업무허브, 임원 임기 알림, 나를 탐구하는 방, 가계부·자금부가 열립니다.</p>
     <form id="login-form" novalidate autocomplete="off">
       <label class="flabel" for="pw">비밀번호</label>
       <div class="pwrow">
@@ -189,12 +192,14 @@
 (function () {
   'use strict';
 
-  /* 탭 구성. 세 번째 탭(예: 업역별 서식·법령 서재)은 아래 배열에 한 줄 추가하고
+  /* 탭 구성. 새 탭은 아래 배열에 한 줄 추가하고
      같은 형식의 암호문 파일을 data/ 에 올리면 된다.
      예) { id: 'library', label: '업역별 서식·법령 서재', src: 'data/library.enc.json', frameTitle: '업역별 서식·법령 서재' } */
   var APPS = [
-    { id: 'hub',   label: '업무허브',       src: 'data/office.enc.json', frameTitle: '업무허브' },
-    { id: 'terms', label: '임원 임기 알림', src: 'data/terms.enc.json',  frameTitle: '임원 임기 알림' }
+    { id: 'hub',    label: '업무허브',         src: 'data/office.enc.json', frameTitle: '업무허브' },
+    { id: 'terms',  label: '임원 임기 알림',   src: 'data/terms.enc.json',  frameTitle: '임원 임기 알림' },
+    { id: 'self',   label: '나를 탐구하는 방', src: 'data/self.enc.json',   frameTitle: '나를 탐구하는 방' },
+    { id: 'ledger', label: '가계부·자금부',    src: 'data/ledger.enc.json', frameTitle: '가계부·자금부' }
   ];
 
   var KEEP_KEY = 'snj.dashboard.key.v1';
